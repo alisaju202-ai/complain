@@ -3,296 +3,583 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jorhat City Service — Customer Form</title>
+<title>AC Complaint Register</title>
 <style>
-  :root{
-    --bg-deep:#071a24;
-    --bg-panel:#0e2a38;
-    --teal:#1a4d5c;
-    --teal-light:#2d7d8f;
-    --amber:#f5a623;
-    --amber-soft:#ffcf7d;
-    --text:#eaf4f6;
-    --text-dim:#9fc3ca;
+  :root {
+    --bg: #F3F6F5;
+    --card: #FFFFFF;
+    --border: #DCE3E0;
+    --border-strong: #B9C4C0;
+    --text-primary: #1C2624;
+    --text-secondary: #5B6864;
+    --text-muted: #8A948F;
+    --accent: #0F6E56;
+    --accent-light: #E1F5EE;
+    --accent-dark: #085041;
+    --danger: #A32D2D;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
   }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    min-height:100vh;
-    background:
-      radial-gradient(circle at 20% 0%, rgba(45,125,143,0.25), transparent 55%),
-      radial-gradient(circle at 90% 100%, rgba(245,166,35,0.10), transparent 50%),
-      var(--bg-deep);
-    font-family:'Segoe UI', Roboto, Arial, sans-serif;
-    display:flex;
-    justify-content:center;
-    padding:0;
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    padding: 24px 16px 60px;
   }
-  .wrap{
-    width:100%;
-    max-width:430px;
-    min-height:100vh;
-    background:var(--bg-panel);
-    box-shadow:0 0 40px rgba(0,0,0,0.4);
-    display:flex;
-    flex-direction:column;
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .icon-badge {
+    width: 46px; height: 46px; border-radius: 12px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .header{
-    padding:28px 22px 20px;
-    background:linear-gradient(135deg, #0a3240, #0e4655);
-    border-bottom:2px solid var(--amber);
-    position:relative;
-    overflow:hidden;
+  .icon-badge svg { width: 24px; height: 24px; stroke: white; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0; }
+  .subtitle { font-size: 13px; color: var(--text-secondary); margin: 2px 0 0; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+  .card h2 { font-size: 15px; font-weight: 600; margin: 0 0 16px; display: flex; align-items: center; gap: 8px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
+  input, select, textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px;
+    font-size: 14px; font-family: var(--font); background: #fff; color: var(--text-primary);
   }
-  .header::after{
-    content:"";
-    position:absolute;
-    right:-30px; top:-30px;
-    width:140px; height:140px;
-    border-radius:50%;
-    background:radial-gradient(circle, rgba(245,166,35,0.18), transparent 70%);
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  textarea { resize: vertical; min-height: 64px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 18px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: var(--font); width: 100%;
   }
-  .brand{
-    font-size:12px;
-    letter-spacing:2px;
-    text-transform:uppercase;
-    color:var(--amber-soft);
-    font-weight:700;
-    margin-bottom:6px;
+  .btn-primary { background: var(--accent); color: white; margin-top: 16px; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .stat .num { font-size: 24px; font-weight: 700; color: var(--accent-dark); }
+  .stat .lbl { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .search-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .search-row input { flex: 1; }
+  .complaint-list { display: flex; flex-direction: column; gap: 10px; }
+  .complaint-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .ci-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .ci-name { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+  .ci-id { font-size: 11.5px; color: var(--text-muted); }
+  .ci-body { margin-top: 10px; font-size: 13.5px; color: var(--text-primary); line-height: 1.5; }
+  .ci-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12.5px; color: var(--text-secondary); }
+  .ci-meta span { display: flex; align-items: center; gap: 4px; }
+  .ci-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .ci-date { font-size: 11.5px; color: var(--text-muted); }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+  .empty-state svg { width: 40px; height: 40px; stroke: var(--text-muted); margin-bottom: 10px; }
+  .empty-state p { margin: 4px 0; font-size: 13.5px; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--accent-dark); color: white; padding: 10px 20px; border-radius: 8px;
+    font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 100;
   }
-  .title{
-    font-size:22px;
-    font-weight:700;
-    color:var(--text);
-    margin:0 0 4px;
+  .toast.show { opacity: 1; }
+  .toast.error { background: var(--danger); }
+  .save-status { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; margin-top: -8px; margin-bottom: 16px; }
+  .save-status svg { width: 13px; height: 13px; }
+  #loginScreen {
+    max-width: 380px; margin: 80px auto; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px 24px;
   }
-  .subtitle{
-    font-size:13.5px;
-    color:var(--text-dim);
-    margin:0;
-    line-height:1.5;
+  #loginScreen h1 { text-align: center; margin-bottom: 4px; }
+  #loginScreen .subtitle { text-align: center; margin-bottom: 20px; }
+  #loginError { color: var(--danger); font-size: 13px; margin-top: 8px; display: none; text-align: center; }
+  #appScreen { display: none; }
+  .logout-btn {
+    background: transparent; border: 1px solid var(--border-strong); color: var(--text-secondary);
+    padding: 6px 12px; font-size: 12.5px; font-weight: 500; border-radius: 8px; cursor: pointer;
+    margin-left: auto;
   }
-  form{
-    padding:22px;
-    display:flex;
-    flex-direction:column;
-    gap:18px;
-    flex:1;
+  .status-badge {
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px;
+    display: inline-block; white-space: nowrap;
   }
-  .field{
-    display:flex;
-    flex-direction:column;
-    gap:7px;
+  .status-pending { background: #FFF1D6; color: #8A5A00; }
+  .status-finished { background: var(--accent-light); color: var(--accent-dark); }
+  .status-cancelled { background: #F5E1E1; color: var(--danger); }
+  .complaint-item.is-finished { opacity: 0.75; }
+  .complaint-item.is-cancelled { opacity: 0.6; }
+  .ci-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .ci-btn {
+    font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border-strong);
+    background: #fff; color: var(--text-secondary); cursor: pointer; font-family: var(--font);
+    display: inline-flex; align-items: center; gap: 4px;
   }
-  label{
-    font-size:13px;
-    font-weight:600;
-    color:var(--amber-soft);
-    display:flex;
-    align-items:center;
-    gap:6px;
+  .ci-btn:hover { background: var(--bg); }
+  .ci-btn.finish-btn { border-color: var(--accent); color: var(--accent-dark); }
+  .ci-btn.finish-btn:hover { background: var(--accent-light); }
+  .ci-btn.cancel-btn { border-color: #C98A8A; color: var(--danger); }
+  .ci-btn.cancel-btn:hover { background: #F5E1E1; }
+  .ci-btn.delete-btn { border-color: #C98A8A; color: var(--danger); }
+  .ci-btn.delete-btn:hover { background: #F5E1E1; }
+  .ci-btn.date-btn { border-color: var(--border-strong); }
+  .date-edit-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .date-edit-row input[type="datetime-local"] { flex: 1; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none;
+    align-items: center; justify-content: center; z-index: 200; padding: 16px;
   }
-  label .num{
-    background:var(--teal-light);
-    color:#fff;
-    width:18px;height:18px;
-    border-radius:5px;
-    font-size:11px;
-    display:flex;align-items:center;justify-content:center;
-    flex-shrink:0;
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 14px; padding: 22px; max-width: 340px; width: 100%;
   }
-  input, select{
-    background:#0a2530;
-    border:1.5px solid var(--teal);
-    border-radius:10px;
-    padding:12px 13px;
-    font-size:15px;
-    color:var(--text);
-    outline:none;
-    transition:border-color .15s, box-shadow .15s;
-    width:100%;
-    font-family:inherit;
+  .modal-box h3 { margin: 0 0 8px; font-size: 16px; }
+  .modal-box p { font-size: 13.5px; color: var(--text-secondary); margin: 0 0 18px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions button {
+    flex: 1; padding: 9px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; font-family: var(--font); border: 1px solid var(--border-strong); background: #fff;
   }
-  input::placeholder{color:#5f8892;}
-  input:focus, select:focus{
-    border-color:var(--amber);
-    box-shadow:0 0 0 3px rgba(245,166,35,0.15);
-  }
-  select{
-    appearance:none;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%23f5a623' stroke-width='2' fill='none'/></svg>");
-    background-repeat:no-repeat;
-    background-position:right 14px center;
-  }
-  option{ background:#0a2530; color:var(--text); }
-  .issue-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:8px;
-  }
-  .chip{
-    border:1.5px solid var(--teal);
-    background:#0a2530;
-    color:var(--text-dim);
-    border-radius:10px;
-    padding:10px 8px;
-    font-size:13px;
-    text-align:center;
-    cursor:pointer;
-    user-select:none;
-    transition:all .15s;
-  }
-  .chip.active{
-    border-color:var(--amber);
-    background:rgba(245,166,35,0.14);
-    color:var(--amber-soft);
-    font-weight:600;
-  }
-  .submit-btn{
-    margin-top:8px;
-    background:linear-gradient(135deg, #25d366, #1fb855);
-    border:none;
-    color:#08321a;
-    font-weight:700;
-    font-size:16px;
-    padding:15px;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:9px;
-    cursor:pointer;
-    box-shadow:0 6px 18px rgba(37,211,102,0.3);
-  }
-  .submit-btn:active{ transform:scale(0.98); }
-  .footer-note{
-    text-align:center;
-    font-size:11.5px;
-    color:var(--text-dim);
-    padding:0 22px 22px;
-  }
-  .err{
-    font-size:12px;
-    color:#ff9d9d;
-    display:none;
-  }
+  .modal-actions .confirm-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="header">
-    <div class="brand">Jorhat City Service</div>
-    <h1 class="title">Customer Request Form</h1>
-    <p class="subtitle">Apna details fill kare, form WhatsApp par humare paas seedhe pahunch jayega.</p>
+<div id="loginScreen">
+  <div class="icon-badge" style="margin: 0 auto 14px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1"/><path d="M8 21h8a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2Z"/><path d="M12 17h.01"/></svg>
   </div>
-
-  <form id="jcsForm">
-    <div class="field">
-      <label><span class="num">1</span>Naam (Name)</label>
-      <input type="text" id="name" placeholder="Jaise: Ratul Bora" required>
-    </div>
-
-    <div class="field">
-      <label><span class="num">2</span>Address</label>
-      <input type="text" id="address" placeholder="Ghar / Area, Jorhat" required>
-    </div>
-
-    <div class="field">
-      <label><span class="num">3</span>AC Type</label>
-      <select id="acType" required>
-        <option value="" disabled selected>Select karein</option>
-        <option>Split AC</option>
-        <option>Window AC</option>
-        <option>Cassette AC</option>
-        <option>Inverter AC</option>
-        <option>Central AC</option>
-        <option>Pata Nehi (Not sure)</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label><span class="num">4</span>AC Issue</label>
-      <div class="issue-grid" id="issueGrid">
-        <div class="chip" data-val="Cooling nehi ho raha">Cooling nehi ho raha</div>
-        <div class="chip" data-val="Gas leak / low gas">Gas leak / low gas</div>
-        <div class="chip" data-val="Water leak/dripping">Water leak / dripping</div>
-        <div class="chip" data-val="Ajeeb sound/noise">Ajeeb sound / noise</div>
-        <div class="chip" data-val="Servicing/cleaning">Servicing / cleaning</div>
-        <div class="chip" data-val="Installation chahiye">Installation chahiye</div>
-      </div>
-      <input type="text" id="issueOther" placeholder="Ya yaha likhe (agar upar nehi hai)" style="margin-top:6px;">
-    </div>
-
-    <div class="field">
-      <label><span class="num">5</span>Visit Date</label>
-      <input type="date" id="visitDate" required>
-    </div>
-
-    <span class="err" id="errMsg">Sab fields fill kare aur ek issue select kare.</span>
-
-    <button type="submit" class="submit-btn">
-      📲 Send on WhatsApp
-    </button>
+  <h1>AC complaint register</h1>
+  <p class="subtitle">Login karke complaints dekhein</p>
+  <form id="loginForm">
+    <label for="loginId">Login ID</label>
+    <input type="text" id="loginId" autocomplete="username" required>
+    <div style="height:12px"></div>
+    <label for="loginPass">Password</label>
+    <input type="password" id="loginPass" autocomplete="current-password" required>
+    <button type="submit" class="btn btn-primary">Login karein</button>
+    <p id="loginError">Galat ID ya password.</p>
   </form>
-
-  <p class="footer-note">Jorhat City Service · AC · Fridge · Washing Machine Repair<br>Jorhat, Assam</p>
-
 </div>
 
+<div id="appScreen" class="wrap">
+  <header>
+    <div class="icon-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1"/><path d="M8 21h8a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2Z"/><path d="M12 17h.01"/></svg>
+    </div>
+    <div>
+      <h1>AC complaint register</h1>
+      <p class="subtitle">Apne AC repair complaints yahan record karein</p>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </header>
+
+  <div class="save-status" id="saveStatus">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="saveStatusText">Sab data sabke liye shared/save ho raha hai</span>
+  </div>
+
+  <div class="stats-row" id="statsRow"></div>
+
+  <div class="card">
+    <h2>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Nayi complaint darj karein
+    </h2>
+    <form id="complaintForm">
+      <div class="form-grid">
+        <div>
+          <label for="custName">Customer ka naam</label>
+          <input type="text" id="custName" placeholder="Ram Prasad Sahu" required>
+        </div>
+        <div>
+          <label for="custPhone">Phone number</label>
+          <input type="tel" id="custPhone" placeholder="98xxxxxxx0" required>
+        </div>
+        <div class="full">
+          <label for="custAddress">Address</label>
+          <input type="text" id="custAddress" placeholder="Ghar/gali/landmark, sheher" required>
+        </div>
+        <div>
+          <label for="acBrand">AC brand / model</label>
+          <input type="text" id="acBrand" placeholder="Voltas, LG, Samsung...">
+        </div>
+        <div>
+          <label for="acType">AC type</label>
+          <select id="acType">
+            <option value="">Select karein</option>
+            <option>Split AC</option>
+            <option>Window AC</option>
+            <option>Cassette AC</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="problemDesc">Problem ka description</label>
+          <textarea id="problemDesc" placeholder="Jaise: AC cooling nahi kar raha, paani leak ho raha hai, awaaz aa rahi hai..." required></textarea>
+        </div>
+        <div>
+          <label for="techName">Technician ka naam</label>
+          <input type="text" id="techName" placeholder="Jaise: Rakesh">
+        </div>
+        <div>
+          <label for="priceAmt">Price (Rs.)</label>
+          <input type="number" id="priceAmt" placeholder="Jaise: 800" min="0">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" id="submitBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Complaint save karein
+      </button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Saari complaints
+    </h2>
+    <div class="search-row">
+      <input type="text" id="searchBox" placeholder="Naam, phone ya problem se search karein">
+    </div>
+    <div class="complaint-list" id="complaintList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Confirm karein</h3>
+    <p id="confirmMsg">Kya aap sure hain?</p>
+    <div class="modal-actions">
+      <button id="confirmCancelBtn">Nahi</button>
+      <button id="confirmOkBtn" class="confirm-danger">Haan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-  const chips = document.querySelectorAll('.chip');
-  let selectedIssue = "";
-  chips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      chips.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      selectedIssue = chip.dataset.val;
-      document.getElementById('issueOther').value = "";
-    });
-  });
+const DB_URL = "https://jorhat-city-service-default-rtdb.firebaseio.com/";
+const VALID_ID = "jorhat121";
+const VALID_PASS = "cityservice121";
+const SESSION_KEY = "ac_logged_in_v1";
 
-  document.getElementById('issueOther').addEventListener('input', (e) => {
-    if(e.target.value.trim() !== ""){
-      chips.forEach(c => c.classList.remove('active'));
-      selectedIssue = "";
+let complaints = [];
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', !!isError);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  loadComplaints();
+}
+
+function showLogin() {
+  document.getElementById('loginScreen').style.display = 'block';
+  document.getElementById('appScreen').style.display = 'none';
+}
+
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = document.getElementById('loginId').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  if (id === VALID_ID && pass === VALID_PASS) {
+    errEl.style.display = 'none';
+    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+    showApp();
+  } else {
+    errEl.style.display = 'block';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPass').value = '';
+  showLogin();
+});
+
+async function loadComplaints() {
+  try {
+    const res = await fetch(DB_URL + 'complaints.json');
+    if (!res.ok) throw new Error('fetch failed');
+    const data = await res.json();
+    complaints = data ? Object.entries(data).map(([key, val]) => ({ ...val, id: key })) : [];
+  } catch (e) {
+    console.error('Load error', e);
+    complaints = [];
+    showToast('Data load nahi ho paaya, internet check karein', true);
+  }
+  render();
+}
+
+async function addComplaint(newComplaint) {
+  const res = await fetch(DB_URL + 'complaints.json', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(newComplaint)
+  });
+  if (!res.ok) throw new Error('save failed');
+  return res.json();
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) +
+    ', ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+}
+
+function render() {
+  renderStats();
+  renderList();
+}
+
+function renderStats() {
+  const total = complaints.length;
+  const today = new Date().toDateString();
+  const todayCount = complaints.filter(c => new Date(c.createdAt).toDateString() === today).length;
+  const uniqueCustomers = new Set(complaints.map(c => c.phone)).size;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat"><div class="num">${total}</div><div class="lbl">Total complaints</div></div>
+    <div class="stat"><div class="num">${todayCount}</div><div class="lbl">Aaj ki complaints</div></div>
+    <div class="stat"><div class="num">${uniqueCustomers}</div><div class="lbl">Unique customers</div></div>
+  `;
+}
+
+function renderList() {
+  const listEl = document.getElementById('complaintList');
+  const query = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+
+  let filtered = complaints;
+  if (query) {
+    filtered = complaints.filter(c =>
+      (c.name || '').toLowerCase().includes(query) ||
+      (c.phone || '').toLowerCase().includes(query) ||
+      (c.problem || '').toLowerCase().includes(query) ||
+      (c.brand || '').toLowerCase().includes(query)
+    );
+  }
+
+  filtered = [...filtered].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <p>${complaints.length === 0 ? 'Abhi koi complaint darj nahi hui hai.' : 'Search se koi complaint nahi mili.'}</p>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(c => {
+    const status = c.status || 'pending';
+    const statusClass = status === 'finished' ? 'is-finished' : (status === 'cancelled' ? 'is-cancelled' : '');
+    const badgeClass = status === 'finished' ? 'status-finished' : (status === 'cancelled' ? 'status-cancelled' : 'status-pending');
+    const badgeText = status === 'finished' ? 'Finished' : (status === 'cancelled' ? 'Cancelled' : 'Pending');
+    return `
+    <div class="complaint-item ${statusClass}" id="item-${c.id}">
+      <div class="ci-top">
+        <div>
+          <p class="ci-name">${escapeHtml(c.name)}</p>
+          <span class="ci-id">Complaint #${String(c.id).slice(-6).toUpperCase()}</span>
+        </div>
+        <span class="status-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="ci-body">${escapeHtml(c.problem)}</div>
+      <div class="ci-meta">
+        <span>&#128222; ${escapeHtml(c.phone)}</span>
+        <span>&#128205; ${escapeHtml(c.address)}</span>
+        ${c.brand ? `<span>&#10052;&#65039; ${escapeHtml(c.brand)}</span>` : ''}
+        ${c.acType ? `<span>${escapeHtml(c.acType)}</span>` : ''}
+        ${c.tech ? `<span>&#128119; ${escapeHtml(c.tech)}</span>` : ''}
+        ${(c.price !== undefined && c.price !== null && c.price !== '') ? `<span>&#8377; ${escapeHtml(String(c.price))}</span>` : ''}
+      </div>
+      <div class="ci-footer">
+        <span class="ci-date" id="datedisp-${c.id}">${formatDate(c.createdAt)}</span>
+      </div>
+      <div class="date-edit-row" id="dateedit-${c.id}" style="display:none;">
+        <input type="datetime-local" id="dateinput-${c.id}" value="${toDatetimeLocal(c.createdAt)}">
+        <button class="ci-btn finish-btn" onclick="saveDate('${c.id}')">Save</button>
+        <button class="ci-btn" onclick="toggleDateEdit('${c.id}')">Cancel</button>
+      </div>
+      <div class="date-edit-row" id="techedit-${c.id}" style="display:none;">
+        <input type="text" id="techinput-${c.id}" placeholder="Technician ka naam" value="${escapeHtml(c.tech || '')}">
+        <input type="number" id="priceinput-${c.id}" placeholder="Price" min="0" value="${(c.price !== undefined && c.price !== null) ? c.price : ''}">
+        <button class="ci-btn finish-btn" onclick="saveTechPrice('${c.id}')">Save</button>
+        <button class="ci-btn" onclick="toggleTechEdit('${c.id}')">Cancel</button>
+      </div>
+      <div class="ci-actions">
+        ${status === 'pending' ? `<button class="ci-btn finish-btn" onclick="markStatus('${c.id}','finished')">&#9989; Finish</button>` : ''}
+        ${status === 'pending' ? `<button class="ci-btn cancel-btn" onclick="markStatus('${c.id}','cancelled')">&#10060; Cancel complaint</button>` : ''}
+        ${status !== 'pending' ? `<button class="ci-btn date-btn" onclick="markStatus('${c.id}','pending')">&#8635; Reopen</button>` : ''}
+        <button class="ci-btn date-btn" onclick="toggleDateEdit('${c.id}')">&#128197; Date modify karein</button>
+        <button class="ci-btn date-btn" onclick="toggleTechEdit('${c.id}')">&#128119; Technician/Price</button>
+        <button class="ci-btn delete-btn" onclick="deleteComplaint('${c.id}')">&#128465; Delete</button>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+function toggleTechEdit(id) {
+  const row = document.getElementById('techedit-' + id);
+  if (row) row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+}
+
+async function saveTechPrice(id) {
+  const techInput = document.getElementById('techinput-' + id);
+  const priceInput = document.getElementById('priceinput-' + id);
+  const tech = techInput ? techInput.value.trim() : '';
+  const price = priceInput && priceInput.value !== '' ? Number(priceInput.value) : null;
+  try {
+    await updateComplaintField(id, { tech, price });
+    await loadComplaints();
+    showToast('Technician/Price update ho gaya');
+  } catch (err) {
+    console.error(err);
+    showToast('Update nahi ho paaya, internet check karein', true);
+  }
+}
+
+function toDatetimeLocal(iso) {
+  const d = new Date(iso);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function toggleDateEdit(id) {
+  const row = document.getElementById('dateedit-' + id);
+  if (row) row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+}
+
+async function updateComplaintField(id, fields) {
+  const res = await fetch(DB_URL + 'complaints/' + id + '.json', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(fields)
+  });
+  if (!res.ok) throw new Error('update failed');
+  return res.json();
+}
+
+async function saveDate(id) {
+  const input = document.getElementById('dateinput-' + id);
+  if (!input || !input.value) return;
+  const newIso = new Date(input.value).toISOString();
+  try {
+    await updateComplaintField(id, { createdAt: newIso });
+    await loadComplaints();
+    showToast('Date update ho gayi');
+  } catch (err) {
+    console.error(err);
+    showToast('Date update nahi ho paayi, internet check karein', true);
+  }
+}
+
+async function markStatus(id, status) {
+  const doIt = async () => {
+    try {
+      await updateComplaintField(id, { status });
+      await loadComplaints();
+      showToast(status === 'finished' ? 'Complaint finish ho gayi' : (status === 'cancelled' ? 'Complaint cancel ho gayi' : 'Complaint reopen ho gayi'));
+    } catch (err) {
+      console.error(err);
+      showToast('Update nahi ho paaya, internet check karein', true);
+    }
+  };
+  if (status === 'cancelled') {
+    openConfirm('Complaint cancel karein?', 'Yeh complaint cancelled mark ho jayegi. Baad mein reopen kar sakte hain.', doIt);
+  } else {
+    doIt();
+  }
+}
+
+function deleteComplaint(id) {
+  openConfirm('Complaint delete karein?', 'Yeh complaint hamesha ke liye delete ho jayegi, wapas nahi aayegi.', async () => {
+    try {
+      const res = await fetch(DB_URL + 'complaints/' + id + '.json', { method: 'DELETE' });
+      if (!res.ok) throw new Error('delete failed');
+      await loadComplaints();
+      showToast('Complaint delete ho gayi');
+    } catch (err) {
+      console.error(err);
+      showToast('Delete nahi ho paaya, internet check karein', true);
     }
   });
+}
 
-  document.getElementById('jcsForm').addEventListener('submit', function(e){
-    e.preventDefault();
+let confirmAction = null;
+function openConfirm(title, msg, action) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  confirmAction = action;
+  document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirm() {
+  document.getElementById('confirmModal').classList.remove('show');
+  confirmAction = null;
+}
+document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+document.getElementById('confirmOkBtn').addEventListener('click', () => {
+  const action = confirmAction;
+  closeConfirm();
+  if (action) action();
+});
 
-    const name = document.getElementById('name').value.trim();
-    const address = document.getElementById('address').value.trim();
-    const acType = document.getElementById('acType').value;
-    const visitDate = document.getElementById('visitDate').value;
-    const issueOther = document.getElementById('issueOther').value.trim();
-    const issue = issueOther !== "" ? issueOther : selectedIssue;
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
 
-    const errMsg = document.getElementById('errMsg');
-    if(!name || !address || !acType || !visitDate || !issue){
-      errMsg.style.display = "block";
-      return;
-    }
-    errMsg.style.display = "none";
+document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submitBtn = document.getElementById('submitBtn');
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const address = document.getElementById('custAddress').value.trim();
+  const brand = document.getElementById('acBrand').value.trim();
+  const acType = document.getElementById('acType').value;
+  const problem = document.getElementById('problemDesc').value.trim();
+  const tech = document.getElementById('techName').value.trim();
+  const priceRaw = document.getElementById('priceAmt').value;
+  const price = priceRaw !== '' ? Number(priceRaw) : null;
 
-    const dateObj = new Date(visitDate);
-    const formattedDate = dateObj.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  if (!name || !phone || !address || !problem) return;
 
-    const message =
-`*Jorhat City Service — Customer Request*
+  const newComplaint = {
+    name, phone, address, brand, acType, problem, tech, price,
+    createdAt: new Date().toISOString()
+  };
 
-Name: ${name}
-Address: ${address}
-AC Type: ${acType}
-AC Issue: ${issue}
-Visit Date: ${formattedDate}`;
+  submitBtn.disabled = true;
+  try {
+    await addComplaint(newComplaint);
+    await loadComplaints();
+    e.target.reset();
+    showToast('Complaint save ho gayi, sabko dikhegi');
+  } catch (err) {
+    console.error(err);
+    showToast('Save nahi ho paaya, internet check karein', true);
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
 
-    const phone = "918453345670"; // 91 + 8453345670
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank");
-  });
+document.getElementById('searchBox').addEventListener('input', renderList);
+
+(function init() {
+  let loggedIn = false;
+  try { loggedIn = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) {}
+  if (loggedIn) showApp(); else showLogin();
+})();
 </script>
-
 </body>
 </html>

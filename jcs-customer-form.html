@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jorhat City Service — Customer Form</title>
+<style>
+  :root{
+    --bg-deep:#071a24;
+    --bg-panel:#0e2a38;
+    --teal:#1a4d5c;
+    --teal-light:#2d7d8f;
+    --amber:#f5a623;
+    --amber-soft:#ffcf7d;
+    --text:#eaf4f6;
+    --text-dim:#9fc3ca;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(45,125,143,0.25), transparent 55%),
+      radial-gradient(circle at 90% 100%, rgba(245,166,35,0.10), transparent 50%),
+      var(--bg-deep);
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:0;
+  }
+  .wrap{
+    width:100%;
+    max-width:430px;
+    min-height:100vh;
+    background:var(--bg-panel);
+    box-shadow:0 0 40px rgba(0,0,0,0.4);
+    display:flex;
+    flex-direction:column;
+  }
+  .header{
+    padding:28px 22px 20px;
+    background:linear-gradient(135deg, #0a3240, #0e4655);
+    border-bottom:2px solid var(--amber);
+    position:relative;
+    overflow:hidden;
+  }
+  .header::after{
+    content:"";
+    position:absolute;
+    right:-30px; top:-30px;
+    width:140px; height:140px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(245,166,35,0.18), transparent 70%);
+  }
+  .brand{
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--amber-soft);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .title{
+    font-size:22px;
+    font-weight:700;
+    color:var(--text);
+    margin:0 0 4px;
+  }
+  .subtitle{
+    font-size:13.5px;
+    color:var(--text-dim);
+    margin:0;
+    line-height:1.5;
+  }
+  form{
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    flex:1;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+  label{
+    font-size:13px;
+    font-weight:600;
+    color:var(--amber-soft);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  label .num{
+    background:var(--teal-light);
+    color:#fff;
+    width:18px;height:18px;
+    border-radius:5px;
+    font-size:11px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  input, select{
+    background:#0a2530;
+    border:1.5px solid var(--teal);
+    border-radius:10px;
+    padding:12px 13px;
+    font-size:15px;
+    color:var(--text);
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    width:100%;
+    font-family:inherit;
+  }
+  input::placeholder{color:#5f8892;}
+  input:focus, select:focus{
+    border-color:var(--amber);
+    box-shadow:0 0 0 3px rgba(245,166,35,0.15);
+  }
+  select{
+    appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%23f5a623' stroke-width='2' fill='none'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+  }
+  option{ background:#0a2530; color:var(--text); }
+  .issue-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .chip{
+    border:1.5px solid var(--teal);
+    background:#0a2530;
+    color:var(--text-dim);
+    border-radius:10px;
+    padding:10px 8px;
+    font-size:13px;
+    text-align:center;
+    cursor:pointer;
+    user-select:none;
+    transition:all .15s;
+  }
+  .chip.active{
+    border-color:var(--amber);
+    background:rgba(245,166,35,0.14);
+    color:var(--amber-soft);
+    font-weight:600;
+  }
+  .submit-btn{
+    margin-top:8px;
+    background:linear-gradient(135deg, #25d366, #1fb855);
+    border:none;
+    color:#08321a;
+    font-weight:700;
+    font-size:16px;
+    padding:15px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(37,211,102,0.3);
+  }
+  .submit-btn:active{ transform:scale(0.98); }
+  .footer-note{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--text-dim);
+    padding:0 22px 22px;
+  }
+  .err{
+    font-size:12px;
+    color:#ff9d9d;
+    display:none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="brand">Jorhat City Service</div>
+    <h1 class="title">Customer Request Form</h1>
+    <p class="subtitle">Apna details fill kare, form WhatsApp par humare paas seedhe pahunch jayega.</p>
+  </div>
+
+  <form id="jcsForm">
+    <div class="field">
+      <label><span class="num">1</span>Naam (Name)</label>
+      <input type="text" id="name" placeholder="Jaise: Ratul Bora" required>
+    </div>
+
+    <div class="field">
+      <label><span class="num">2</span>Address</label>
+      <input type="text" id="address" placeholder="Ghar / Area, Jorhat" required>
+    </div>
+
+    <div class="field">
+      <label><span class="num">3</span>AC Type</label>
+      <select id="acType" required>
+        <option value="" disabled selected>Select karein</option>
+        <option>Split AC</option>
+        <option>Window AC</option>
+        <option>Cassette AC</option>
+        <option>Inverter AC</option>
+        <option>Central AC</option>
+        <option>Pata Nehi (Not sure)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label><span class="num">4</span>AC Issue</label>
+      <div class="issue-grid" id="issueGrid">
+        <div class="chip" data-val="Cooling nehi ho raha">Cooling nehi ho raha</div>
+        <div class="chip" data-val="Gas leak / low gas">Gas leak / low gas</div>
+        <div class="chip" data-val="Water leak/dripping">Water leak / dripping</div>
+        <div class="chip" data-val="Ajeeb sound/noise">Ajeeb sound / noise</div>
+        <div class="chip" data-val="Servicing/cleaning">Servicing / cleaning</div>
+        <div class="chip" data-val="Installation chahiye">Installation chahiye</div>
+      </div>
+      <input type="text" id="issueOther" placeholder="Ya yaha likhe (agar upar nehi hai)" style="margin-top:6px;">
+    </div>
+
+    <div class="field">
+      <label><span class="num">5</span>Visit Date</label>
+      <input type="date" id="visitDate" required>
+    </div>
+
+    <span class="err" id="errMsg">Sab fields fill kare aur ek issue select kare.</span>
+
+    <button type="submit" class="submit-btn">
+      📲 Send on WhatsApp
+    </button>
+  </form>
+
+  <p class="footer-note">Jorhat City Service · AC · Fridge · Washing Machine Repair<br>Jorhat, Assam</p>
+
+</div>
+
+<script>
+  const chips = document.querySelectorAll('.chip');
+  let selectedIssue = "";
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedIssue = chip.dataset.val;
+      document.getElementById('issueOther').value = "";
+    });
+  });
+
+  document.getElementById('issueOther').addEventListener('input', (e) => {
+    if(e.target.value.trim() !== ""){
+      chips.forEach(c => c.classList.remove('active'));
+      selectedIssue = "";
+    }
+  });
+
+  document.getElementById('jcsForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const acType = document.getElementById('acType').value;
+    const visitDate = document.getElementById('visitDate').value;
+    const issueOther = document.getElementById('issueOther').value.trim();
+    const issue = issueOther !== "" ? issueOther : selectedIssue;
+
+    const errMsg = document.getElementById('errMsg');
+    if(!name || !address || !acType || !visitDate || !issue){
+      errMsg.style.display = "block";
+      return;
+    }
+    errMsg.style.display = "none";
+
+    const dateObj = new Date(visitDate);
+    const formattedDate = dateObj.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+
+    const message =
+`*Jorhat City Service — Customer Request*
+
+Name: ${name}
+Address: ${address}
+AC Type: ${acType}
+AC Issue: ${issue}
+Visit Date: ${formattedDate}`;
+
+    const phone = "918453345670"; // 91 + 8453345670
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+  });
+</script>
+
+</body>
+</html>
